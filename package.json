@@ -1,0 +1,27 @@
+{
+  "name": "janus-ledger",
+  "version": "0.8.0",
+  "description": "TypeScript gRPC client for Janus",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/solumos/janus",
+    "directory": "clients/typescript"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "proto"],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.0",
+    "@grpc/proto-loader": "^0.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

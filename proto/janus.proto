@@ -1,0 +1,207 @@
+syntax = "proto3";
+
+package janus.v1;
+
+// JanusService provides double-entry accounting operations
+service JanusService {
+  // Entities
+  rpc CreateEntity(CreateEntityRequest) returns (CreateEntityResponse);
+  rpc GetEntity(GetEntityRequest) returns (GetEntityResponse);
+  rpc ListEntities(ListEntitiesRequest) returns (ListEntitiesResponse);
+
+  // Books
+  rpc CreateBook(CreateBookRequest) returns (CreateBookResponse);
+  rpc GetBook(GetBookRequest) returns (GetBookResponse);
+  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse);
+
+  // Journal Entries
+  rpc CreateJournalEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse);
+  rpc ReverseJournalEntry(ReverseJournalEntryRequest) returns (ReverseJournalEntryResponse);
+  rpc GetJournalEntry(GetJournalEntryRequest) returns (GetJournalEntryResponse);
+  rpc GetJournalEntryByKey(GetJournalEntryByKeyRequest) returns (GetJournalEntryResponse);
+
+  // Balances
+  rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+  rpc GetBalances(GetBalancesRequest) returns (GetBalancesResponse);
+}
+
+// Common types
+message Timestamp {
+  int64 seconds = 1;
+  int32 nanos = 2;
+}
+
+// Entity messages
+message Entity {
+  string id = 1;
+  string external_id = 2;
+  string name = 3;
+  optional string description = 4;
+  map<string, string> metadata = 5;
+  Timestamp created_at = 6;
+  Timestamp updated_at = 7;
+}
+
+message CreateEntityRequest {
+  string external_id = 1;
+  string name = 2;
+  optional string description = 3;
+  map<string, string> metadata = 4;
+}
+
+message CreateEntityResponse {
+  Entity entity = 1;
+}
+
+message GetEntityRequest {
+  string external_id_or_id = 1;
+}
+
+message GetEntityResponse {
+  optional Entity entity = 1;
+}
+
+message ListEntitiesRequest {
+}
+
+message ListEntitiesResponse {
+  repeated Entity entities = 1;
+}
+
+// Book messages
+message Book {
+  string id = 1;
+  reserved 2;  // removed: code
+  string name = 3;
+  string type = 4;
+  string currency = 5;
+  int64 balance = 6;
+  reserved 7;  // removed: parent_id
+  map<string, string> metadata = 8;
+  Timestamp created_at = 9;
+  Timestamp updated_at = 10;
+  string entity_id = 11;
+  string entity_external_id = 12;
+}
+
+message CreateBookRequest {
+  reserved 1;  // removed: code
+  string name = 2;
+  string type = 3;
+  string currency = 4;
+  reserved 5;  // removed: parent_code
+  map<string, string> metadata = 6;
+  string entity_external_id = 7;
+}
+
+message CreateBookResponse {
+  Book book = 1;
+}
+
+message GetBookRequest {
+  string type_or_id = 1;
+}
+
+message GetBookResponse {
+  optional Book book = 1;
+}
+
+message ListBooksRequest {
+  optional string type = 1;
+  reserved 2;  // removed: parent_code
+  int32 limit = 3;
+  int32 offset = 4;
+  optional string entity_external_id = 5;
+}
+
+message ListBooksResponse {
+  repeated Book books = 1;
+}
+
+// Journal Entry messages
+message BookEntryInput {
+  string book = 1;
+  optional int64 debit = 2;
+  optional int64 credit = 3;
+  map<string, string> metadata = 4;
+}
+
+message CreateJournalEntryRequest {
+  string idempotency_key = 1;
+  reserved 2, 3, 7;  // removed: entry_type, description, auto_post
+  optional string effective_date = 4;  // YYYY-MM-DD
+  repeated BookEntryInput book_entries = 5;
+  map<string, string> metadata = 6;
+}
+
+message JournalEntry {
+  string id = 1;
+  string idempotency_key = 2;
+  reserved 3, 4, 6, 9;  // removed: entry_type, description, status, posted_at
+  string effective_date = 5;
+  map<string, string> metadata = 7;
+  Timestamp created_at = 8;
+  optional Timestamp reversed_at = 10;
+  optional string reverses_id = 11;
+  repeated BookEntry book_entries = 12;
+}
+
+message BookEntry {
+  string id = 1;
+  reserved 2;  // removed: book_code
+  string book_name = 3;
+  optional int64 debit = 4;
+  optional int64 credit = 5;
+  string currency = 6;
+  int64 book_balance = 7;
+  string entity_id = 8;
+}
+
+message CreateJournalEntryResponse {
+  JournalEntry journal_entry = 1;
+}
+
+message ReverseJournalEntryRequest {
+  string entry_id = 1;
+  string idempotency_key = 2;
+  optional string reason = 3;
+}
+
+message ReverseJournalEntryResponse {
+  JournalEntry journal_entry = 1;
+}
+
+message GetJournalEntryRequest {
+  string id = 1;
+}
+
+message GetJournalEntryByKeyRequest {
+  string idempotency_key = 1;
+}
+
+message GetJournalEntryResponse {
+  optional JournalEntry journal_entry = 1;
+}
+
+// Balance messages
+message GetBalanceRequest {
+  string book = 1;
+  optional Timestamp as_of = 2;
+}
+
+message GetBalanceResponse {
+  string book_id = 1;
+  string book_name = 2;
+  int64 balance = 3;
+  string currency = 4;
+  Timestamp as_of = 5;
+}
+
+message GetBalancesRequest {
+  repeated string books = 1;
+  optional Timestamp as_of = 2;
+}
+
+message GetBalancesResponse {
+  repeated GetBalanceResponse balances = 1;
+}
